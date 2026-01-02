@@ -1,0 +1,2 @@
+# TODO: 실제 Publisher ID로 교체
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

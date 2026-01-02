@@ -1,0 +1,68 @@
+{
+  "expo": {
+    "name": "휴일알리미",
+    "slug": "holiday-schedule-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "cover",
+      "backgroundColor": "#f0f4ff"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.pilyeooong.holiday-schedule",
+      "buildNumber": "1",
+      "config": {
+        "usesNonExemptEncryption": false,
+        "googleMobileAdsAppId": "ca-app-pub-2370970221825852~6825159188"
+      },
+      "infoPlist": {
+        "CFBundleDisplayName": "휴일알리미",
+        "GADApplicationIdentifier": "ca-app-pub-2370970221825852~6825159188"
+      },
+      "splash": {
+        "image": "./assets/splash.png",
+        "resizeMode": "cover",
+        "backgroundColor": "#f0f4ff"
+      }
+    },
+    "android": {
+      "package": "com.pilyeooong.holiday_schedule",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#f0f4ff"
+      },
+      "splash": {
+        "image": "./assets/splash.png",
+        "resizeMode": "cover",
+        "backgroundColor": "#f0f4ff"
+      },
+      "config": {
+        "googleMobileAdsAppId": "ca-app-pub-3940256099942544~3347511713"
+      }
+    },
+    "plugins": [
+      [
+        "react-native-google-mobile-ads",
+        {
+          "iosAppId": "ca-app-pub-2370970221825852~6825159188",
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "4a97a92f-66e7-45ba-8cc6-6527db28b8de"
+      }
+    },
+    "owner": "pilyeooong"
+  },
+  "react-native-google-mobile-ads": {
+    "ios_app_id": "ca-app-pub-2370970221825852~6825159188",
+    "android_app_id": "ca-app-pub-3940256099942544~3347511713"
+  }
+}
