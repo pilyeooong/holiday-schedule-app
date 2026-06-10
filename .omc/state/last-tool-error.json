@@ -1,0 +1,7 @@
+{
+  "tool_name": "Read",
+  "tool_input_preview": "{\"file_path\":\"/Users/heopil-yeong/Documents/pilyeooong-lab/holiday-schdule-app/CLAUDE.md\"}",
+  "error": "File does not exist. Note: your current working directory is /Users/heopil-yeong/Documents/pilyeooong-lab/holiday-schdule-app.",
+  "timestamp": "2026-03-23T05:01:19.953Z",
+  "retry_count": 1
+}

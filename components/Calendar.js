@@ -101,19 +101,36 @@ export function Calendar({ year, month, holidays, onMonthChange }) {
     <View style={styles.card}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={prevMonth} style={styles.navButton}>
-          <Text style={styles.navButtonText}>{'<'}</Text>
+        <TouchableOpacity
+          onPress={prevMonth}
+          style={styles.navButton}
+          accessibilityLabel="이전 달"
+          accessibilityRole="button"
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        >
+          <Text style={styles.navButtonText}>{'‹'}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={goToToday} style={styles.titleContainer}>
+        <TouchableOpacity
+          onPress={goToToday}
+          style={styles.titleContainer}
+          accessibilityLabel={`${year}년 ${MONTH_NAMES[month]}, 오늘로 이동`}
+          accessibilityRole="button"
+        >
           <Text style={styles.title}>
             {year}년 {MONTH_NAMES[month]}
           </Text>
-          <Text style={styles.todayButton}>오늘</Text>
+          <Text style={styles.todayButton}>오늘로 이동</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={nextMonth} style={styles.navButton}>
-          <Text style={styles.navButtonText}>{'>'}</Text>
+        <TouchableOpacity
+          onPress={nextMonth}
+          style={styles.navButton}
+          accessibilityLabel="다음 달"
+          accessibilityRole="button"
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        >
+          <Text style={styles.navButtonText}>{'›'}</Text>
         </TouchableOpacity>
       </View>
 

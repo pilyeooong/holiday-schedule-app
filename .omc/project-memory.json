@@ -1,0 +1,208 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1774242025226,
+  "projectRoot": "/Users/heopil-yeong/Documents/pilyeooong-lab/holiday-schdule-app",
+  "techStack": {
+    "languages": [
+      {
+        "name": "JavaScript/TypeScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "package.json"
+        ]
+      },
+      {
+        "name": "TypeScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "tsconfig.json"
+        ]
+      }
+    ],
+    "frameworks": [
+      {
+        "name": "react",
+        "version": "19.1.0",
+        "category": "frontend"
+      }
+    ],
+    "packageManager": "npm",
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": null,
+    "lintCommand": null,
+    "devCommand": "npm run start",
+    "scripts": {
+      "start": "expo start",
+      "android": "expo run:android",
+      "ios": "expo run:ios",
+      "web": "expo start --web",
+      "build:ios": "eas build --platform ios --profile production",
+      "build:ios:preview": "eas build --platform ios --profile preview",
+      "submit:ios": "eas submit --platform ios"
+    }
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "assets",
+      "components"
+    ],
+    "gitBranches": null
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "assets": {
+      "path": "assets",
+      "purpose": "Static assets",
+      "fileCount": 4,
+      "lastAccessed": 1774242025158,
+      "keyFiles": [
+        "adaptive-icon.png",
+        "icon.png",
+        "splash-icon.png",
+        "splash.png"
+      ]
+    },
+    "components": {
+      "path": "components",
+      "purpose": "UI components",
+      "fileCount": 4,
+      "lastAccessed": 1774242025159,
+      "keyFiles": [
+        "AdBanner.js",
+        "Calendar.js",
+        "HolidayList.js",
+        "VacationRecommendations.js"
+      ]
+    },
+    "ios": {
+      "path": "ios",
+      "purpose": null,
+      "fileCount": 6,
+      "lastAccessed": 1774242025178,
+      "keyFiles": [
+        "Podfile",
+        "Podfile.lock",
+        "Podfile.properties.json"
+      ]
+    },
+    "refs": {
+      "path": "refs",
+      "purpose": null,
+      "fileCount": 6,
+      "lastAccessed": 1774242025179,
+      "keyFiles": [
+        "ATTRIBUTIONS.md",
+        "README.md",
+        "index.html",
+        "package.json",
+        "postcss.config.mjs"
+      ]
+    },
+    "utils": {
+      "path": "utils",
+      "purpose": "Utility functions",
+      "fileCount": 2,
+      "lastAccessed": 1774242025179,
+      "keyFiles": [
+        "holidayApi.js",
+        "holidayData.js"
+      ]
+    },
+    "ios/app": {
+      "path": "ios/app",
+      "purpose": "Application code",
+      "fileCount": 6,
+      "lastAccessed": 1774242025180,
+      "keyFiles": [
+        "AppDelegate.swift",
+        "Info.plist",
+        "PrivacyInfo.xcprivacy"
+      ]
+    },
+    "refs/src": {
+      "path": "refs/src",
+      "purpose": "Source code",
+      "fileCount": 1,
+      "lastAccessed": 1774242025180,
+      "keyFiles": [
+        "main.tsx"
+      ]
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "App.js",
+      "accessCount": 1,
+      "lastAccessed": 1774242080393,
+      "type": "file"
+    },
+    {
+      "path": "app.json",
+      "accessCount": 1,
+      "lastAccessed": 1774242080846,
+      "type": "file"
+    },
+    {
+      "path": "package.json",
+      "accessCount": 1,
+      "lastAccessed": 1774242081300,
+      "type": "file"
+    },
+    {
+      "path": "",
+      "accessCount": 1,
+      "lastAccessed": 1774242082426,
+      "type": "directory"
+    },
+    {
+      "path": "components/Calendar.js",
+      "accessCount": 1,
+      "lastAccessed": 1774242087205,
+      "type": "file"
+    },
+    {
+      "path": "components/HolidayList.js",
+      "accessCount": 1,
+      "lastAccessed": 1774242088052,
+      "type": "file"
+    },
+    {
+      "path": "components/VacationRecommendations.js",
+      "accessCount": 1,
+      "lastAccessed": 1774242089055,
+      "type": "file"
+    },
+    {
+      "path": "components/AdBanner.js",
+      "accessCount": 1,
+      "lastAccessed": 1774242089286,
+      "type": "file"
+    },
+    {
+      "path": "utils/holidayData.js",
+      "accessCount": 1,
+      "lastAccessed": 1774242089567,
+      "type": "file"
+    },
+    {
+      "path": "utils/holidayApi.js",
+      "accessCount": 1,
+      "lastAccessed": 1774242089901,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}

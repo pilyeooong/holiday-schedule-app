@@ -12,12 +12,15 @@ import { StatusBar } from 'expo-status-bar';
 import { Calendar } from './components/Calendar';
 import { HolidayList } from './components/HolidayList';
 import { VacationRecommendations } from './components/VacationRecommendations';
-import { AdBanner } from './components/AdBanner';
-import { fetchYearHolidays, getHolidaysFallbackUrl } from './utils/holidayData';
+import { AdBanner, useInterstitialAd } from './components/AdBanner';
+import { fetchYearHolidays } from './utils/holidayData';
 
 // 미리 로드할 연도 범위 (현재 연도 기준 전후)
-const PREFETCH_YEARS_BEFORE = 3;
+const PREFETCH_YEARS_BEFORE = 2;
 const PREFETCH_YEARS_AFTER = 2;
+
+// 캐시 최대 저장 연도 수 (메모리 누수 방지)
+const MAX_CACHE_SIZE = 10;
 
 export default function App() {
   const today = new Date();
@@ -27,6 +30,9 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
+
+  // 전면광고 (첫 월 이동 시 1회 표시 - Apple 가이드라인 4 준수)
+  const { showInterstitial } = useInterstitialAd();
 
   // 연도별 공휴일 캐시
   const holidaysCache = useRef({});
@@ -42,34 +48,25 @@ export default function App() {
     }
 
     try {
-      // 공공데이터포털 API 직접 호출
+      // GitHub JSON 우선, 없으면 API 호출 (holidayApi.js에서 처리)
       const holidayData = await fetchYearHolidays(year);
+
+      // 캐시 크기 초과 시 가장 오래된 항목 제거 (메모리 누수 방지)
+      const cachedYears = Object.keys(holidaysCache.current);
+      if (cachedYears.length >= MAX_CACHE_SIZE) {
+        const oldestYear = cachedYears.sort((a, b) => Number(a) - Number(b))[0];
+        delete holidaysCache.current[oldestYear];
+      }
 
       // 캐시에 저장
       holidaysCache.current[year] = holidayData;
       setHolidays(holidayData);
       setError(null);
     } catch (err) {
-      console.warn(`API 호출 실패, fallback 시도:`, err.message);
-
-      // Fallback: GitHub raw JSON 사용
-      try {
-        const response = await fetch(getHolidaysFallbackUrl(year));
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        const data = await response.json();
-        const holidayData = data.holidays || [];
-
-        holidaysCache.current[year] = holidayData;
-        setHolidays(holidayData);
-        setError(null);
-      } catch (fallbackErr) {
-        console.error(`Fallback도 실패:`, fallbackErr);
-        holidaysCache.current[year] = [];
-        setHolidays([]);
-        setError(`${year}년 공휴일 데이터를 불러오는데 실패했습니다`);
-      }
+      console.error(`${year}년 데이터 조회 실패:`, err.message);
+      holidaysCache.current[year] = [];
+      setHolidays([]);
+      setError(`${year}년 공휴일 데이터를 불러오는데 실패했습니다`);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -83,17 +80,8 @@ export default function App() {
     try {
       const holidayData = await fetchYearHolidays(year);
       holidaysCache.current[year] = holidayData;
-    } catch (err) {
-      // Fallback 시도
-      try {
-        const response = await fetch(getHolidaysFallbackUrl(year));
-        if (response.ok) {
-          const data = await response.json();
-          holidaysCache.current[year] = data.holidays || [];
-        }
-      } catch {
-        // 실패해도 무시 (백그라운드 로드)
-      }
+    } catch {
+      // 실패해도 무시 (백그라운드 로드)
     }
   };
 
@@ -147,6 +135,9 @@ export default function App() {
   };
 
   const handleMonthChange = (year, month) => {
+    // 첫 월 이동 시 전면광고 1회 표시 (자연스러운 콘텐츠 전환점 - Apple 가이드라인 4 준수)
+    showInterstitial();
+
     setCurrentYear(year);
     setCurrentMonth(month);
   };
@@ -172,6 +163,13 @@ export default function App() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="dark" />
+
+      {/* 에러 배너 (데이터 로드 실패 시 상단 표시) */}
+      {error && (
+        <View style={styles.errorBanner}>
+          <Text style={styles.errorBannerText}>⚠️ {error}</Text>
+        </View>
+      )}
 
       <ScrollView
         style={styles.scrollView}
@@ -366,5 +364,17 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#9ca3af',
     paddingVertical: 16,
+  },
+  errorBanner: {
+    backgroundColor: '#fef2f2',
+    borderBottomWidth: 1,
+    borderBottomColor: '#fecaca',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  errorBannerText: {
+    fontSize: 13,
+    color: '#dc2626',
+    textAlign: 'center',
   },
 });

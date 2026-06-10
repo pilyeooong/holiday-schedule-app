@@ -18,7 +18,11 @@ export function HolidayList({ year, month, holidays }) {
           <Text style={styles.icon}>📅</Text>
           <Text style={styles.headerText}>이번 달 공휴일</Text>
         </View>
-        <Text style={styles.emptyText}>이번 달에는 공휴일이 없습니다</Text>
+        <View style={styles.emptyStateContainer}>
+          <Text style={styles.emptyIcon}>😌</Text>
+          <Text style={styles.emptyText}>이번 달에는 공휴일이 없어요</Text>
+          <Text style={styles.emptyHint}>연휴 계획은 다음 달을 확인해보세요</Text>
+        </View>
       </View>
     );
   }
@@ -103,11 +107,25 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#111827',
   },
+  emptyStateContainer: {
+    alignItems: 'center',
+    paddingVertical: 20,
+  },
+  emptyIcon: {
+    fontSize: 36,
+    marginBottom: 8,
+  },
   emptyText: {
-    fontSize: 14,
-    color: '#6b7280',
+    fontSize: 15,
+    color: '#374151',
     textAlign: 'center',
-    paddingVertical: 16,
+    fontWeight: '500',
+    marginBottom: 4,
+  },
+  emptyHint: {
+    fontSize: 13,
+    color: '#9ca3af',
+    textAlign: 'center',
   },
   holidayItem: {
     flexDirection: 'row',

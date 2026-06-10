@@ -1,10 +1,12 @@
 /**
- * 공공데이터포털 공휴일 API 서비스
- * 한국천문연구원 특일 정보 API 직접 호출
+ * 공휴일 데이터 서비스
+ * 1순위: GitHub에 저장된 JSON 파일
+ * 2순위: 공공데이터포털 API 직접 호출
  */
 
 const API_KEY = '4e660404d3aff5f7a49e5fd725387c613eef097a2f51f9da4bd381ae7a9b0ace';
 const BASE_URL = 'https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo';
+const GITHUB_RAW_URL = 'https://raw.githubusercontent.com/pilyeooong/holiday-crawler/master';
 
 /**
  * 특정 연도/월의 공휴일 데이터 조회
@@ -28,7 +30,16 @@ export const fetchHolidaysFromApi = async (year, month = null) => {
   const url = `${BASE_URL}?${params.toString()}`;
 
   try {
-    const response = await fetch(url, { timeout: 10000 });
+    // fetch의 timeout 옵션은 브라우저/React Native 기본 fetch에서 지원되지 않음
+    // AbortController를 사용해 타임아웃 구현
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    let response;
+    try {
+      response = await fetch(url, { signal: controller.signal });
+    } finally {
+      clearTimeout(timeoutId);
+    }
 
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
@@ -77,11 +88,28 @@ const formatLocdate = (locdate) => {
 };
 
 /**
- * 특정 연도의 전체 공휴일 조회 (월별 순차 조회 후 병합)
+ * GitHub에 저장된 JSON 파일에서 공휴일 조회
  * @param {number} year - 조회 연도
- * @returns {Promise<Array>} 해당 연도의 전체 공휴일 목록
+ * @returns {Promise<Array>} 공휴일 목록
  */
-export const fetchYearHolidays = async (year) => {
+const fetchFromGitHub = async (year) => {
+  const url = `${GITHUB_RAW_URL}/holidays_${year}.json`;
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`GitHub JSON not found: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.holidays || [];
+};
+
+/**
+ * API를 통해 공휴일 조회 (월별 순차 조회 후 병합)
+ * @param {number} year - 조회 연도
+ * @returns {Promise<Array>} 공휴일 목록
+ */
+const fetchFromApi = async (year) => {
   const allHolidays = [];
   const errors = [];
 
@@ -115,4 +143,33 @@ export const fetchYearHolidays = async (year) => {
   }
 
   return uniqueHolidays;
+};
+
+/**
+ * 특정 연도의 전체 공휴일 조회
+ * 1순위: GitHub JSON 파일 (이미 저장된 데이터)
+ * 2순위: 공공데이터포털 API (저장된 데이터 없을 경우)
+ * @param {number} year - 조회 연도
+ * @returns {Promise<Array>} 해당 연도의 전체 공휴일 목록
+ */
+export const fetchYearHolidays = async (year) => {
+  // 1순위: GitHub JSON 파일 시도
+  try {
+    console.log(`📂 ${year}년: GitHub JSON 조회 시도...`);
+    const holidays = await fetchFromGitHub(year);
+    console.log(`✅ ${year}년: GitHub JSON에서 ${holidays.length}개 공휴일 로드`);
+    return holidays;
+  } catch (err) {
+    console.log(`📡 ${year}년: GitHub JSON 없음, API 호출...`);
+  }
+
+  // 2순위: 공공데이터포털 API 호출
+  try {
+    const holidays = await fetchFromApi(year);
+    console.log(`✅ ${year}년: API에서 ${holidays.length}개 공휴일 로드`);
+    return holidays;
+  } catch (err) {
+    console.error(`❌ ${year}년: 데이터 조회 실패`, err.message);
+    throw err;
+  }
 };
