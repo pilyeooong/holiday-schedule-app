@@ -1,25 +1,25 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { getCleanHolidayName, formatDate, getDaysUntil } from '../utils/holidayData';
 
 export function HolidayList({ year, month, holidays }) {
-  // Filter holidays for current month
+  // 현재 달 공휴일 필터링
+  // new Date('YYYY-MM-DD')는 UTC 기준 파싱이라 날짜가 밀릴 수 있어 문자열 prefix로 비교
+  const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
   const monthHolidays = holidays
-    .filter((h) => {
-      const holidayDate = new Date(h.date);
-      return holidayDate.getFullYear() === year && holidayDate.getMonth() === month;
-    })
+    .filter((h) => h.date.startsWith(monthPrefix))
     .sort((a, b) => a.date.localeCompare(b.date));
 
   if (monthHolidays.length === 0) {
     return (
       <View style={[styles.card, styles.emptyCard]}>
         <View style={styles.headerRow}>
-          <Text style={styles.icon}>📅</Text>
+          <Ionicons name="calendar" size={18} color="#dc2626" style={styles.icon} />
           <Text style={styles.headerText}>이번 달 공휴일</Text>
         </View>
         <View style={styles.emptyStateContainer}>
-          <Text style={styles.emptyIcon}>😌</Text>
+          <Ionicons name="cafe-outline" size={36} color="#9ca3af" style={styles.emptyIcon} />
           <Text style={styles.emptyText}>이번 달에는 공휴일이 없어요</Text>
           <Text style={styles.emptyHint}>연휴 계획은 다음 달을 확인해보세요</Text>
         </View>
@@ -30,7 +30,7 @@ export function HolidayList({ year, month, holidays }) {
   return (
     <View style={styles.card}>
       <View style={styles.headerRow}>
-        <Text style={styles.icon}>📅</Text>
+        <Ionicons name="calendar" size={18} color="#dc2626" style={styles.icon} />
         <Text style={styles.headerText}>이번 달 공휴일</Text>
       </View>
 

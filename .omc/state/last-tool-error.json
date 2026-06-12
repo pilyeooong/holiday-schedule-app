@@ -1,7 +1,7 @@
 {
-  "tool_name": "Read",
-  "tool_input_preview": "{\"file_path\":\"/Users/heopil-yeong/Documents/pilyeooong-lab/holiday-schdule-app/CLAUDE.md\"}",
-  "error": "File does not exist. Note: your current working directory is /Users/heopil-yeong/Documents/pilyeooong-lab/holiday-schdule-app.",
-  "timestamp": "2026-03-23T05:01:19.953Z",
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"cd /Users/heopil-yeong/Documents/pilyeooong-lab/holiday-schdule-app\\necho \\\"=== app.json JSON 유효성 + splash 확인 ===\\\"\\npython3 -c \\\"import json; c=json.load(open('app.json'))['expo']; print(...",
+  "error": "Exit code 1\n=== app.json JSON 유효성 + splash 확인 ===\nroot splash: {'backgroundColor': '#f0f4ff'}\nios splash: {'backgroundColor': '#f0f4ff'}\nandroid splash: {'backgroundColor': '#f0f4ff'}\n\n=== babel 파싱 (App.js, CustomSplash.js) ===\n✓ App.js\n✓ components/CustomSplash.js\n\n=== 체크리스트 자동 점검 ===\n✗ expo-splash-screen 잔존\n✓ 모든 splash에 image 없음, backgroundColor만 유지\n✓ zIndex 9999\n✓ pointerEvents none",
+  "timestamp": "2026-06-10T08:56:56.359Z",
   "retry_count": 1
 }

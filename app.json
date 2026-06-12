@@ -8,8 +8,6 @@
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "cover",
       "backgroundColor": "#f0f4ff"
     },
     "ios": {
@@ -26,8 +24,6 @@
         "NSUserTrackingUsageDescription": "맞춤형 광고를 제공하기 위해 사용자의 활동 정보를 사용합니다. 허용하지 않아도 앱 사용에는 문제가 없습니다."
       },
       "splash": {
-        "image": "./assets/splash.png",
-        "resizeMode": "cover",
         "backgroundColor": "#f0f4ff"
       }
     },
@@ -42,8 +38,6 @@
         "backgroundColor": "#f0f4ff"
       },
       "splash": {
-        "image": "./assets/splash.png",
-        "resizeMode": "cover",
         "backgroundColor": "#f0f4ff"
       },
       "config": {

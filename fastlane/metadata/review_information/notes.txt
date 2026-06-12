@@ -1,0 +1,3 @@
+We have removed the interstitial ad that was shown on app launch. The interstitial ad is now only
+  displayed once during a natural content transition — when the user navigates to a different month for
+  the first time. No ads are shown before or during initial content loading.

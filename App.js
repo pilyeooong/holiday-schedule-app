@@ -9,6 +9,8 @@ import {
   RefreshControl,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { Ionicons } from '@expo/vector-icons';
+import { CustomSplash } from './components/CustomSplash';
 import { Calendar } from './components/Calendar';
 import { HolidayList } from './components/HolidayList';
 import { VacationRecommendations } from './components/VacationRecommendations';
@@ -30,6 +32,9 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
+
+  // 커스텀 스플래시 애니메이션 완료 여부 (네이티브 스플래시 미사용)
+  const [splashDone, setSplashDone] = useState(false);
 
   // 전면광고 (첫 월 이동 시 1회 표시 - Apple 가이드라인 4 준수)
   const { showInterstitial } = useInterstitialAd();
@@ -151,23 +156,22 @@ export default function App() {
     return holidayDate >= now;
   }).length;
 
-  if (loading) {
-    return (
-      <SafeAreaView style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#ef4444" />
-        <Text style={styles.loadingText}>공휴일 정보를 불러오는 중...</Text>
-      </SafeAreaView>
-    );
-  }
-
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar style="dark" />
+    <View style={styles.root}>
+      {loading ? (
+        <SafeAreaView style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#ef4444" />
+          <Text style={styles.loadingText}>공휴일 정보를 불러오는 중...</Text>
+        </SafeAreaView>
+      ) : (
+        <SafeAreaView style={styles.container}>
+          <StatusBar style="dark" />
 
       {/* 에러 배너 (데이터 로드 실패 시 상단 표시) */}
       {error && (
         <View style={styles.errorBanner}>
-          <Text style={styles.errorBannerText}>⚠️ {error}</Text>
+          <Ionicons name="alert-circle" size={16} color="#dc2626" />
+          <Text style={styles.errorBannerText}>{error}</Text>
         </View>
       )}
 
@@ -182,7 +186,7 @@ export default function App() {
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerIcon}>
-            <Text style={styles.headerIconText}>📅</Text>
+            <Ionicons name="calendar" size={28} color="#fff" />
           </View>
           <View>
             <Text style={styles.headerTitle}>휴일 달력</Text>
@@ -233,13 +237,24 @@ export default function App() {
         <Text style={styles.footer}>{currentYear}년 대한민국 공휴일 기준</Text>
       </ScrollView>
 
-      {/* Ad Banner */}
-      <AdBanner />
-    </SafeAreaView>
+          {/* Ad Banner — 스플래시 종료 후 마운트하여 ATT/광고 초기화를 콘텐츠 노출 뒤로 지연 */}
+          {splashDone && <AdBanner />}
+        </SafeAreaView>
+      )}
+
+      {/* 커스텀 스플래시 (네이티브 스플래시 미사용, 애니메이션 오버레이) */}
+      {!splashDone && (
+        <CustomSplash onFinish={() => setSplashDone(true)} />
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: '#f0f4ff',
+  },
   container: {
     flex: 1,
     backgroundColor: '#f0f4ff',
@@ -254,22 +269,6 @@ const styles = StyleSheet.create({
     marginTop: 12,
     fontSize: 14,
     color: '#6b7280',
-  },
-  errorContainer: {
-    flex: 1,
-    backgroundColor: '#f0f4ff',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-  },
-  errorIcon: {
-    fontSize: 48,
-    marginBottom: 12,
-  },
-  errorText: {
-    fontSize: 16,
-    color: '#ef4444',
-    textAlign: 'center',
   },
   scrollView: {
     flex: 1,
@@ -297,9 +296,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 5,
-  },
-  headerIconText: {
-    fontSize: 28,
   },
   headerTitle: {
     fontSize: 24,
@@ -366,6 +362,10 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
     backgroundColor: '#fef2f2',
     borderBottomWidth: 1,
     borderBottomColor: '#fecaca',

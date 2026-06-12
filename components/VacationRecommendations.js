@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { getCleanHolidayName } from '../utils/holidayData';
 
 // 날짜 유틸리티 함수
@@ -94,30 +95,34 @@ export function VacationRecommendations({ year, month, holidays }) {
       return groups;
     };
 
+    // 두 날짜(포함) 사이의 총 일수
+    const DAY_MS = 1000 * 60 * 60 * 24;
+    const rangeDays = (start, end) => Math.round((end - start) / DAY_MS) + 1;
+    const fmtVacationDates = (arr) =>
+      arr.map((d) => `${d.getDate()}일(${getDayName(d)})`);
+
     // 연휴 확장 계산 (주말 + 공휴일 + 휴가)
     const calculateExtendedBreak = (group) => {
       const suggestions = [];
       const firstHoliday = parseLocalDate(group[0].date);
       const lastHoliday = parseLocalDate(group[group.length - 1].date);
-      const holidayNames = group.map((h) => getCleanHolidayName(h.dateName));
-      const mainName = holidayNames[0];
+      const mainName = getCleanHolidayName(group[0].dateName);
 
-      // 이전 주말 찾기 (firstHoliday 기준으로 이전 토요일 탐색)
-      // 루프 종료 시 prevWeekendStart.getDay() === 6 (토요일)이므로 추가 이동 불필요
+      // 이전 주말의 토요일 (firstHoliday가 토요일이면 그 자신)
       let prevWeekendStart = new Date(firstHoliday);
       while (prevWeekendStart.getDay() !== 6) {
         prevWeekendStart = addDays(prevWeekendStart, -1);
       }
 
-      // 다음 주말 찾기
+      // 다음 주말의 일요일 (lastHoliday가 일요일이면 그 자신)
       let nextWeekendEnd = new Date(lastHoliday);
       while (nextWeekendEnd.getDay() !== 0) {
         nextWeekendEnd = addDays(nextWeekendEnd, 1);
       }
 
-      // 공휴일과 이전 주말 사이 평일 (휴가 필요)
+      // 이전 주말과 공휴일 사이의 평일 (휴가가 필요한 날)
       const gapBefore = [];
-      let checkDate = addDays(prevWeekendStart, 2); // 월요일부터
+      let checkDate = addDays(prevWeekendStart, 1);
       while (checkDate < firstHoliday) {
         if (!isWeekend(checkDate) && !isHoliday(toDateStr(checkDate))) {
           gapBefore.push(new Date(checkDate));
@@ -125,8 +130,7 @@ export function VacationRecommendations({ year, month, holidays }) {
         checkDate = addDays(checkDate, 1);
       }
 
-      // 공휴일과 다음 주말 사이 평일 (휴가 필요)
-      // nextWeekendEnd는 일요일이므로, 토요일(nextWeekendEnd-1)까지의 평일이 gap
+      // 공휴일과 다음 주말 사이의 평일 (휴가가 필요한 날)
       const gapAfter = [];
       checkDate = addDays(lastHoliday, 1);
       while (checkDate < nextWeekendEnd) {
@@ -136,83 +140,66 @@ export function VacationRecommendations({ year, month, holidays }) {
         checkDate = addDays(checkDate, 1);
       }
 
-      // 다음 주말 포함 여부 확인
-      const nextSat = new Date(nextWeekendEnd);
-      nextSat.setDate(nextWeekendEnd.getDate() - 1);
+      // 휴가 없이 이미 확보되는 연휴 경계
+      // gap이 0이면 해당 방향 주말이 공휴일과 그대로 이어진다(휴가 불필요)
+      const freeStart = gapBefore.length === 0 ? prevWeekendStart : firstHoliday;
+      const freeEnd = gapAfter.length === 0 ? nextWeekendEnd : lastHoliday;
 
-      // 추천 1: 이전 주말만 연결 (gapBefore 휴가)
+      // 추천 1: 앞쪽 평일 휴가 → 이전 주말까지 연결 (뒤쪽 자동 주말도 포함)
       if (gapBefore.length > 0 && gapBefore.length <= 3) {
-        const totalDays =
-          2 + gapBefore.length + group.length; // 주말 + 휴가 + 공휴일
+        const totalDays = rangeDays(prevWeekendStart, freeEnd);
         suggestions.push({
           startDate: toDateStr(prevWeekendStart),
-          endDate: toDateStr(lastHoliday),
+          endDate: toDateStr(freeEnd),
           vacationDays: gapBefore.length,
           totalDays,
-          vacationDates: gapBefore.map((d) => `${d.getDate()}일(${getDayName(d)})`),
+          vacationDates: fmtVacationDates(gapBefore),
           description: `${mainName} 전 ${gapBefore.length}일 휴가 → ${totalDays}일 연휴`,
         });
       }
 
-      // 추천 2: 다음 주말만 연결 (gapAfter 휴가)
+      // 추천 2: 뒤쪽 평일 휴가 → 다음 주말까지 연결 (앞쪽 자동 주말도 포함)
       if (gapAfter.length > 0 && gapAfter.length <= 3) {
-        const totalDays =
-          group.length + gapAfter.length + 2; // 공휴일 + 휴가 + 주말
+        const totalDays = rangeDays(freeStart, nextWeekendEnd);
         suggestions.push({
-          startDate: toDateStr(firstHoliday),
+          startDate: toDateStr(freeStart),
           endDate: toDateStr(nextWeekendEnd),
           vacationDays: gapAfter.length,
           totalDays,
-          vacationDates: gapAfter.map((d) => `${d.getDate()}일(${getDayName(d)})`),
+          vacationDates: fmtVacationDates(gapAfter),
           description: `${mainName} 후 ${gapAfter.length}일 휴가 → ${totalDays}일 연휴`,
         });
       }
 
-      // 추천 3: 양쪽 주말 모두 연결 (최대 연휴)
+      // 추천 3: 양쪽 평일 모두 휴가 → 최장 연휴
       if (
         gapBefore.length > 0 &&
         gapAfter.length > 0 &&
         gapBefore.length + gapAfter.length <= 5
       ) {
         const allVacationDays = [...gapBefore, ...gapAfter];
-        const totalDays =
-          2 + gapBefore.length + group.length + gapAfter.length + 2;
+        const totalDays = rangeDays(prevWeekendStart, nextWeekendEnd);
         suggestions.push({
           startDate: toDateStr(prevWeekendStart),
           endDate: toDateStr(nextWeekendEnd),
           vacationDays: allVacationDays.length,
           totalDays,
-          vacationDates: allVacationDays.map(
-            (d) => `${d.getDate()}일(${getDayName(d)})`
-          ),
+          vacationDates: fmtVacationDates(allVacationDays),
           description: `${mainName} 전후 ${allVacationDays.length}일 휴가 → ${totalDays}일 연휴`,
           isBest: true,
         });
       }
 
-      // 추천 4: 휴가 없이 자동 연휴 (공휴일이 주말 인접)
-      const firstDay = firstHoliday.getDay();
-      const lastDay = lastHoliday.getDay();
-
-      if (firstDay === 1 && gapBefore.length === 0) {
-        // 월요일 시작 → 주말 자동 연결
+      // 추천 4: 휴가 없이 자동으로 생기는 연휴 (공휴일이 주말과 인접)
+      // freeStart~freeEnd가 공휴일 구간보다 길고 3일 이상일 때만 의미가 있다
+      const autoDays = rangeDays(freeStart, freeEnd);
+      if (autoDays >= 3 && autoDays > rangeDays(firstHoliday, lastHoliday)) {
         suggestions.push({
-          startDate: toDateStr(prevWeekendStart),
-          endDate: toDateStr(lastHoliday),
+          startDate: toDateStr(freeStart),
+          endDate: toDateStr(freeEnd),
           vacationDays: 0,
-          totalDays: 2 + group.length,
-          description: `${mainName} 자동 ${2 + group.length}일 연휴!`,
-        });
-      }
-
-      if (lastDay === 5 && gapAfter.length === 0) {
-        // 금요일 끝 → 주말 자동 연결
-        suggestions.push({
-          startDate: toDateStr(firstHoliday),
-          endDate: toDateStr(nextWeekendEnd),
-          vacationDays: 0,
-          totalDays: group.length + 2,
-          description: `${mainName} 자동 ${group.length + 2}일 연휴!`,
+          totalDays: autoDays,
+          description: `${mainName} 자동 ${autoDays}일 연휴!`,
         });
       }
 
@@ -266,7 +253,8 @@ export function VacationRecommendations({ year, month, holidays }) {
     return `${date.getMonth() + 1}/${date.getDate()}`;
   };
 
-  const suggestions = getSuggestions();
+  // holidays/year/month가 바뀔 때만 재계산 (매 렌더 재계산 방지)
+  const suggestions = useMemo(() => getSuggestions(), [holidays, year, month]);
 
   if (suggestions.length === 0) {
     return null;
@@ -275,7 +263,7 @@ export function VacationRecommendations({ year, month, holidays }) {
   return (
     <View style={styles.card}>
       <View style={styles.headerRow}>
-        <Text style={styles.icon}>💡</Text>
+        <Ionicons name="bulb" size={20} color="#f59e0b" style={styles.icon} />
         <Text style={styles.headerText}>휴가 추천</Text>
       </View>
 
@@ -286,7 +274,8 @@ export function VacationRecommendations({ year, month, holidays }) {
         >
           {suggestion.isBest && (
             <View style={styles.bestBadge}>
-              <Text style={styles.bestBadgeText}>🏆 최장 연휴</Text>
+              <Ionicons name="trophy" size={11} color="#fff" />
+              <Text style={styles.bestBadgeText}>최장 연휴</Text>
             </View>
           )}
 
@@ -372,6 +361,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -10,
     right: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
     backgroundColor: '#f59e0b',
     paddingHorizontal: 8,
     paddingVertical: 2,
