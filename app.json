@@ -2,7 +2,7 @@
   "expo": {
     "name": "휴일 달력",
     "slug": "holiday-schedule-app",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -13,7 +13,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.pilyeooong.holiday-schedule",
-      "buildNumber": "7",
+      "buildNumber": "8",
       "config": {
         "usesNonExemptEncryption": false,
         "googleMobileAdsAppId": "ca-app-pub-2370970221825852~6825159188"
@@ -29,7 +29,7 @@
     },
     "android": {
       "package": "com.pilyeooong.holiday_schedule",
-      "versionCode": 7,
+      "versionCode": 8,
       "permissions": [
         "com.google.android.gms.permission.AD_ID"
       ],
