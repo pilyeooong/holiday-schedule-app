@@ -134,21 +134,21 @@
       "type": "file"
     },
     {
+      "path": "app.json",
+      "accessCount": 8,
+      "lastAccessed": 1781240358330,
+      "type": "file"
+    },
+    {
       "path": "components/HolidayList.js",
       "accessCount": 7,
       "lastAccessed": 1781080674812,
       "type": "file"
     },
     {
-      "path": "app.json",
-      "accessCount": 5,
-      "lastAccessed": 1781081801124,
-      "type": "file"
-    },
-    {
       "path": "package.json",
-      "accessCount": 4,
-      "lastAccessed": 1781080461981,
+      "accessCount": 5,
+      "lastAccessed": 1781240362454,
       "type": "file"
     },
     {
@@ -173,6 +173,12 @@
       "path": "components/Calendar.js",
       "accessCount": 2,
       "lastAccessed": 1781071388009,
+      "type": "file"
+    },
+    {
+      "path": "fastlane/metadata/ko/release_notes.txt",
+      "accessCount": 2,
+      "lastAccessed": 1781240378076,
       "type": "file"
     },
     {
