@@ -52,7 +52,8 @@
           "androidAppId": "ca-app-pub-3940256099942544~3347511713"
         }
       ],
-      "expo-tracking-transparency"
+      "expo-tracking-transparency",
+      "expo-font"
     ],
     "extra": {
       "eas": {

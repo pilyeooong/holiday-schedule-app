@@ -15,7 +15,7 @@ import { Calendar } from './components/Calendar';
 import { HolidayList } from './components/HolidayList';
 import { VacationRecommendations } from './components/VacationRecommendations';
 import { AdBanner, useInterstitialAd } from './components/AdBanner';
-import { fetchYearHolidays } from './utils/holidayData';
+import { fetchYearHolidays, getDaysUntil } from './utils/holidayData';
 
 // 미리 로드할 연도 범위 (현재 연도 기준 전후)
 const PREFETCH_YEARS_BEFORE = 2;
@@ -149,12 +149,8 @@ export default function App() {
 
   // Calculate statistics
   const totalHolidays = holidays.length;
-  const upcomingHolidays = holidays.filter((h) => {
-    const holidayDate = new Date(h.date);
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    return holidayDate >= now;
-  }).length;
+  // 남은 휴일: 오늘 포함 이후. getDaysUntil(parseLocalDate 기반)으로 타임존 안전하게 계산
+  const upcomingHolidays = holidays.filter((h) => getDaysUntil(h.date) >= 0).length;
 
   return (
     <View style={styles.root}>
